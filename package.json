@@ -1,0 +1,1 @@
+{"name":"taskflow-cloud","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test","build":"node --check server.js && node --check public/app.js"},"engines":{"node":">=22"}}
