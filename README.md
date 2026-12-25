@@ -27,6 +27,17 @@ docker rm taskflow
 
 The image runs as an unprivileged user. A named volume preserves data when the container is recreated. This educational single-instance application has no user authentication; use synthetic demonstration data only. JSON persistence is intended for one process, not multiple replicas.
 
-## Submission status
+## Verified project results
 
-Local application tests and syntax checks pass. External pipeline execution, registry publication, Azure deployment, collaboration evidence, and report screenshots must be verified before claiming completion. See project report for captured evidence and remaining requirements.
+- Jenkins build #3 successfully deployed and verified the Azure application.
+- GitHub Actions deployment run [51811286567](https://github.com/abdulakbarkhan-DE/taskflow-cloud-devops/actions/runs/51811286567) succeeded after correcting the OIDC subject.
+- Registry: https://hub.docker.com/r/abdulakbarkhande/taskflow
+- Azure app: http://20.163.241.221 (start the project VM before a demonstration).
+- A controlled failed test and its correction are recorded in pull request #4.
+- Recovery through known-good image redeployment preserved the demo project and tasks.
+- Azure Monitor CPU and public availability checks were demonstrated.
+- [Project board](https://github.com/users/abdulakbarkhan-DE/projects/1) tracks repository issues.
+
+The completion-rate feature is prepared in pull request #5 and awaits review approval. Actual team member identities, contributions and independent reviews must be supplied by the team. Do not claim those group activities are complete until the evidence exists.
+
+The same Azure VM hosts both pipeline targets. It is stopped after demonstration evidence is captured to conserve resources. Jenkins is private and accessed through an SSH tunnel. Deployment credentials belong in GitHub encrypted secrets and Jenkins credentials, never in source files.

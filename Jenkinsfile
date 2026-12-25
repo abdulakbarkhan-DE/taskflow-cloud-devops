@@ -26,7 +26,7 @@ pipeline {
       }
     }
     stage('Deployment') { steps { sh 'sudo /opt/taskflow/deploy.sh "$IMAGE"' } }
-    stage('Verification') { steps { sh 'curl --fail --retry 8 --retry-delay 5 "$APP_URL/health" > health.json; grep -F "${IMAGE##*:}" health.json' } }
+    stage('Verification') { steps { sh 'curl --fail --retry 8 --retry-delay 5 "$APP_URL/health" > health.json; grep -F "${IMAGE##*-}" health.json' } }
   }
   post { always { archiveArtifacts artifacts:'health.json', allowEmptyArchive:true } }
 }

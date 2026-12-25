@@ -55,4 +55,4 @@ jobs:
           APP_URL: ${{ vars.APP_URL }}
         run: |
           curl --fail --retry 8 --retry-delay 5 "$APP_URL/health" | tee health.json
-          grep -F "${IMAGE##*:}" health.json
+          grep -F "${IMAGE##*-}" health.json
