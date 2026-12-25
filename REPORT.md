@@ -40,7 +40,7 @@ flowchart LR
   F --> G[Deploy on Azure VM] --> H[Verify public health and version]
 ```
 
-The Jenkinsfile uses a declarative Pipeline, timestamps, a timeout, and serialized builds. SCM polling is configured as an automated trigger. Required credentials are dockerhub-username, dockerhub-token, and taskflow-app-url. The intended Jenkins agent requires Node.js, Git, Docker, curl, and narrowly configured permission to invoke the deployment script. These requirements have not yet been provisioned or tested on Jenkins.
+The Jenkinsfile uses a declarative Pipeline, a timeout, and serialized builds. SCM polling is configured as an automated trigger. Required credentials are dockerhub-username, dockerhub-token, and taskflow-app-url. The intended Jenkins agent requires Node.js, Git, Docker, curl, and narrowly configured permission to invoke the deployment script. These requirements have not yet been provisioned or tested on Jenkins.
 
 A Jenkins controller schedules jobs and holds configuration; agents execute build work. A Pipeline stores stages as version-controlled code, whereas a Freestyle project primarily stores job configuration in Jenkins. The demonstration should show the actual stage view and logs once execution is configured.
 

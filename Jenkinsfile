@@ -1,6 +1,6 @@
 pipeline {
   agent any
-  options { timestamps(); disableConcurrentBuilds(); timeout(time: 25, unit: 'MINUTES') }
+  options { disableConcurrentBuilds(); timeout(time: 25, unit: 'MINUTES') }
   triggers { pollSCM('H/2 * * * *') }
   environment {
     DOCKERHUB_USERNAME = credentials('dockerhub-username')
