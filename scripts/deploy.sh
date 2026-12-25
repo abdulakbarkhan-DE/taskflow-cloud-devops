@@ -3,7 +3,7 @@ set -euo pipefail
 image=${1:?Usage: deploy.sh dockerhub-user/taskflow:immutable-tag}
 # Run on the isolated project VM with Docker installed.
 # Serializes deployments from Jenkins and GitHub Actions to the same target.
-exec 9>/var/lock/taskflow-deploy.lock
+exec 9>/opt/taskflow/deploy.lock
 flock 9
 docker pull "$image"
 previous=$(docker inspect --format '{{.Config.Image}}' taskflow 2>/dev/null || true)
