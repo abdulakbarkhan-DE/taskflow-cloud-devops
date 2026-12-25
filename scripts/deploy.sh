@@ -13,7 +13,7 @@ docker run --rm --user root -v taskflow-data:/data "$image" chown 1000:1000 /dat
 docker rm -f taskflow >/dev/null 2>&1 || true
 docker run -d --name taskflow --restart unless-stopped -p 80:3000 -v taskflow-data:/app/data -e RELEASE_VERSION="${image##*:}" "$image"
 for attempt in $(seq 1 30); do
- if curl -fsS http://127.0.0.1/health; then
+ if docker exec taskflow node -e 'fetch("http://127.0.0.1:3000/health").then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())}).catch(()=>process.exit(1))'; then
    mkdir -p /opt/taskflow
    printf '%s\n' "$previous" > /opt/taskflow/previous-image
    printf '%s\n' "$image" > /opt/taskflow/current-image
