@@ -15,6 +15,7 @@ function createApp(file = dataFile) {
       if(url.pathname.startsWith('/api/')) {
         const data = load();
         if(req.method === 'GET' && url.pathname === '/api/state') return send(200,data);
+        if(req.method === 'GET' && url.pathname === '/api/summary') { const done=data.tasks.filter(t=>t.status==='done').length; return send(200,{projects:data.projects.length,tasks:data.tasks.length,completed:done,completionRate:data.tasks.length?Math.round(done/data.tasks.length*100):0}); }
         let raw=''; for await(const chunk of req) {raw+=chunk; if(raw.length>16384) return send(413,{error:'Request too large'});}
         const body=raw?JSON.parse(raw):{};
         if(req.method==='POST' && url.pathname==='/api/projects') {

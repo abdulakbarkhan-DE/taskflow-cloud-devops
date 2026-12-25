@@ -5,7 +5,7 @@ async function api(path,method='GET',body){const r=await fetch(path,{method,head
 async function refresh(){state=await api('/api/state');render();}
 function render(){
  $('dashboard').replaceChildren();
- for(const [label,value] of [['Total projects',state.projects.length],['Open tasks',state.tasks.filter(t=>t.status!=='done').length],['Completed',state.tasks.filter(t=>t.status==='done').length]]) {const card=el('article',null,'stat');card.append(el('span',label),el('strong',String(value)));$('dashboard').append(card);}
+ for(const [label,value] of [['Total projects',state.projects.length],['Open tasks',state.tasks.filter(t=>t.status!=='done').length],['Completed',state.tasks.filter(t=>t.status==='done').length],['Completion rate',(state.tasks.length?Math.round(state.tasks.filter(t=>t.status==='done').length/state.tasks.length*100):0)+'%']]) {const card=el('article',null,'stat');card.append(el('span',label),el('strong',String(value)));$('dashboard').append(card);}
  $('project-list').replaceChildren();const previous=$('project').value;$('project').replaceChildren();
  for(const p of state.projects){$('project-list').append(el('p',p.name,'project'));const opt=el('option',p.name);opt.value=p.id;$('project').append(opt);}if(state.projects.some(p=>p.id===previous))$('project').value=previous;
  $('columns').replaceChildren();

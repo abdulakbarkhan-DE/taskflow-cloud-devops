@@ -1,12 +1,13 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {createApp}=require('../server');
 test('project and task lifecycle, validation, persistence, and health',async t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'taskflow-'));const file=path.join(dir,'data.json');const server=createApp(file);await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();fs.rmSync(dir,{recursive:true,force:true});});const base=`http://127.0.0.1:${server.address().port}`;const call=(p,m='GET',b)=>fetch(base+p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
-assert.equal((await call('/health')).status,200);assert.equal((await call('/api/projects','POST',{name:''})).status,400);
+assert.equal((await call('/health')).status,200);assert.equal((await(await call('/api/summary')).json()).completionRate,0);assert.equal((await call('/api/projects','POST',{name:''})).status,400);
 const project=await(await call('/api/projects','POST',{name:'Cloud project'})).json();assert.ok(project.id);
 assert.equal((await call('/api/tasks','POST',{title:'Orphan',projectId:'missing'})).status,400);
 const task=await(await call('/api/tasks','POST',{title:'Deploy',projectId:project.id,priority:'high'})).json();assert.equal(task.status,'todo');
 assert.equal((await call('/api/tasks/'+task.id,'PATCH',{status:'invalid'})).status,400);
 assert.equal((await(await call('/api/tasks/'+task.id,'PATCH',{status:'done'})).json()).status,'done');
 assert.equal(JSON.parse(fs.readFileSync(file)).tasks[0].status,'done');
+assert.deepEqual(await(await call('/api/summary')).json(),{projects:1,tasks:1,completed:1,completionRate:100});
 assert.equal((await call('/api/tasks/'+task.id,'DELETE')).status,200);assert.equal((await(await call('/api/state')).json()).tasks.length,0);
 assert.equal((await call('/../../etc/passwd')).status,404);
 assert.equal((await call('/')).headers.get('x-content-type-options'),'nosniff');
