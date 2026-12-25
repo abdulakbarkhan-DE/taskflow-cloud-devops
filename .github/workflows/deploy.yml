@@ -1,0 +1,58 @@
+name: Publish and deploy to Azure
+on:
+  workflow_run:
+    workflows: [Test and build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: azure-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build && npm test
+      - name: Release identity
+        run: echo "IMAGE=${{ vars.DOCKERHUB_USERNAME }}/taskflow:gha-$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and publish
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy same Azure VM as Jenkins
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          VM_NAME: ${{ vars.AZURE_VM_NAME }}
+        run: |
+          az vm run-command invoke --resource-group "$RESOURCE_GROUP" --name "$VM_NAME" \
+            --command-id RunShellScript --scripts "sudo /opt/taskflow/deploy.sh '$IMAGE'" \
+            --query 'value[].message' -o tsv | tee deployment.log
+          grep -F "$IMAGE" deployment.log
+      - name: Verify public deployment
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          curl --fail --retry 8 --retry-delay 5 "$APP_URL/health" | tee health.json
+          grep -F "${IMAGE##*:}" health.json
