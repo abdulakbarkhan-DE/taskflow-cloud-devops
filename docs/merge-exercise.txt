@@ -1,1 +1,1 @@
-Deployment owner: GitHub Actions team
+Deployment owner: Jenkins and GitHub Actions teams
